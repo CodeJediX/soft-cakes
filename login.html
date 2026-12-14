@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="Save or remove optional checkout details on your device.">
+  <meta name="robots" content="noindex,follow">
+  <title>Checkout Details | Soft Cake</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/soft-cake-favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/preloader.js" defer></script>
+  <script type="module" src="/store.js"></script>
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+<div class="announcement"><span class="announcement-message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg> Piliyandala bakery · Pickup and delivery requests</span>
+</div>
+<header class="site-header">
+  <div class="wrap site-nav">
+    <a class="brand" href="/"><img src="/assets/soft-cake-logo.webp" alt="" width="52" height="52"><span>Soft Cake <small>BY GANGANI</small></span></a>
+    <button type="button" class="icon-button mobile-menu" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav id="main-nav" aria-label="Main navigation"><a href="/shop.html">Menu</a><a href="/custom-cake.html">Custom Cakes</a><a href="/index.html#about">About</a><a href="/index.html#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button type="button" class="icon-button nav-search" data-search-launch aria-label="Search the bakery menu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="5.75"/><path d="m15 15 4.75 4.75"/></svg></button>
+      <a class="icon-button profile-link" href="/login.html" aria-label="Checkout details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.1"/><path d="M5 20v-1.1c0-3.2 3-5.2 7-5.2s7 2 7 5.2V20"/></svg></a>
+      <a class="icon-button" href="/wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.4-8.8 9.4-8.8 9.4S3.2 13 3.2 8.6a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg></a>
+      <a class="icon-button bag-link" href="/cart.html"><span class="screen-reader">Shopping bag</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12h-17L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bag-count">0</span></a>
+    </div>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+<header class="page-heading"><div class="wrap"><p class="eyebrow">SAVED ON THIS DEVICE</p><h1>Checkout details</h1><p>Save your name and phone to prefill future requests on this browser.</p></div></header>
+<section class="wrap section narrow">
+  <form id="profile-form" method="post" class="panel checkout-panel">
+    <label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+    <label>Phone number<input name="phone" type="tel" required minlength="8" maxlength="22" autocomplete="tel"></label>
+    <p class="muted">Ordering as a guest is always available. Save details only on a device you trust.</p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="button-row"><button class="button primary">Save details</button><button type="button" class="quiet" id="clear-profile">Remove saved details</button></div>
+  </form>
+</section>
+  </main>
+  <p id="toast" class="toast" role="status" hidden></p>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="footer-brand" href="/">Soft Cake</a><p>By Gangani · Piliyandala, Sri Lanka</p></div>
+    <nav aria-label="Bakery links"><a href="/shop.html">Bakery menu</a><a href="/custom-cake.html">Custom cakes</a><a href="/index.html#contact">Contact</a></nav>
+    <nav aria-label="Information"><a href="/login.html">Checkout details</a><a href="/privacy.html">Privacy</a><a href="/admin.html">Bakery admin</a></nav>
+  </div>
+</footer>
+</body>
+</html>

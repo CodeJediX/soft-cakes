@@ -1,1200 +1,165 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Soft Cake - Premium Bakery</title>
-    
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <style>
-        /* --- GLOBAL VARIABLES & RESET --- */
-        :root {
-            --primary: #c69c6d;
-            --primary-dark: #a67c52;
-            --section-brown: #f5efe6;
-            --white: #ffffff;
-            --text-dark: #2c2c2c;
-            --text-light: #666666;
-            --heart-red: #e74c3c;
-            --success-green: #2ecc71;
-            --danger: #e63946;
-            --bg-cream: #f9f5f0;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            font-family: 'Poppins', 'Montserrat', sans-serif; 
-            color: var(--text-dark); 
-            overflow-x: hidden; 
-            background-color: var(--white);
-            scroll-behavior: smooth;
-        }
-        
-        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; }
-        img { max-width: 100%; display: block; }
-
-        /* Utility Classes */
-        .btn { 
-            display: inline-block; padding: 12px 30px; background: var(--primary); 
-            color: white; text-transform: uppercase; font-weight: 600; border: none; 
-            cursor: pointer; transition: 0.3s; letter-spacing: 1px; border-radius: 4px; 
-            text-align: center;
-        }
-        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
-        .section-padding { padding: 80px 20px; }
-        .bg-white { background-color: var(--white); }
-        .bg-brown { background-color: var(--section-brown); }
-        
-        .section-header { text-align: center; margin-bottom: 50px; }
-        .section-header h2 { font-size: 2.5rem; margin-bottom: 10px; }
-        .section-header p { color: var(--primary); font-style: italic; font-weight: 500; }
-        .separator { width: 80px; height: 3px; background: var(--primary); margin: 15px auto; }
-        
-        /* --- VIEW MANAGEMENT (SPA LOGIC) --- */
-        .view-section { display: none; animation: fadeIn 0.5s ease; min-height: 60vh; }
-        .view-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- HEADER --- */
-        header { background: var(--white); padding: 15px 40px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; position: relative; }
-        .logo img { height: 60px; transition: 0.3s; }
-        
-        .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; }
-        .nav-links a { margin: 0 15px; font-weight: 500; text-transform: uppercase; font-size: 0.9rem; position: relative; cursor: pointer; }
-        .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0; background-color: var(--primary); transition: 0.3s; }
-        .nav-links a:hover::after { width: 100%; }
-
-        .nav-icons { display: flex; align-items: center; gap: 20px; margin-left: auto; }
-        .nav-icons a { font-size: 1.2rem; cursor: pointer; position: relative; transition: 0.3s; }
-        .nav-icons a:hover { color: var(--primary); }
-        .cart-badge { position: absolute; top: -8px; right: -10px; background: var(--primary); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 50%; }
-        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
-
-        /* --- MOBILE DRAWER --- */
-        .mobile-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s; }
-        .mobile-drawer { position: fixed; top: 0; left: 0; width: 280px; height: 100%; background: #fff; z-index: 2001; transform: translateX(-100%); transition: 0.4s cubic-bezier(0.77, 0, 0.175, 1); display: flex; flex-direction: column; padding-top: 60px; box-shadow: 5px 0 15px rgba(0,0,0,0.1); }
-        .drawer-active .mobile-overlay { opacity: 1; visibility: visible; }
-        .drawer-active .mobile-drawer { transform: translateX(0); }
-        .drawer-close { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #555; }
-        .drawer-link { display: block; padding: 15px 30px; border-bottom: 1px solid #f5f5f5; font-size: 1rem; color: #333; font-weight: 500; cursor: pointer; }
-        .drawer-link:hover { background: #fcfcfc; color: var(--primary); }
-
-        /* --- HERO SECTION --- */
-        .hero { height: 600px; position: relative; overflow: hidden; }
-        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.5s ease-in-out; background-size: cover; background-position: center; transform: scale(1.1); animation: zoomEffect 20s infinite alternate; }
-        .slide.active { opacity: 1; }
-        @keyframes zoomEffect { from { transform: scale(1); } to { transform: scale(1.1); } }
-        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); }
-        .hero-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: white; z-index: 2; width: 90%; max-width: 800px; }
-        .hero-content h1 { font-size: 4.5rem; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); margin-bottom: 20px; opacity: 0; animation: fadeInUp 1s ease 0.5s forwards; }
-        .hero-content p { font-size: 1.5rem; margin-bottom: 30px; opacity: 0; animation: fadeInUp 1s ease 0.8s forwards; text-shadow: 1px 1px 5px rgba(0,0,0,0.5); }
-        .hero-btn { opacity: 0; animation: fadeInUp 1s ease 1.1s forwards; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- FEATURES SECTION --- */
-        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto; text-align: center; }
-        .feature-box { padding: 40px 20px; border: 1px solid #eee; border-radius: 8px; transition: 0.3s; background: white; }
-        .feature-box:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.05); transform: translateY(-5px); border-color: var(--primary); }
-        .feature-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; }
-        .feature-box h3 { margin-bottom: 10px; font-size: 1.3rem; }
-        .feature-box p { color: #777; font-size: 0.95rem; line-height: 1.6; }
-
-        /* --- PRODUCT CARDS --- */
-        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; max-width: 1400px; margin: 0 auto; }
-        .product-card { background: white; border: 1px solid #eaeaea; transition: 0.4s; overflow: hidden; position: relative; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; }
-        .product-card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.1); transform: translateY(-5px); border-color: transparent; }
-        .card-img-box { position: relative; height: 280px; overflow: hidden; background: #f9f9f9; }
-        .card-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
-        .product-card:hover .card-img-box img { transform: scale(1.1); }
-        .quick-view { position: absolute; bottom: 0; left: 0; width: 100%; padding: 12px; background: rgba(198, 156, 109, 0.95); color: white; text-align: center; text-transform: uppercase; font-weight: 600; font-size: 0.9rem; transform: translateY(100%); transition: 0.4s; cursor: pointer; letter-spacing: 1px; }
-        .product-card:hover .quick-view { transform: translateY(0); }
-        .card-info { padding: 25px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-info h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-info .price { color: #000; font-weight: 700; font-size: 1.1rem; margin-bottom: 15px; display: block; }
-        .btn-add-cart { width: 100%; padding: 12px; border: 1px solid var(--primary); background: white; color: var(--primary); font-weight: 600; text-transform: uppercase; transition: 0.3s; cursor: pointer; border-radius: 30px; }
-        .btn-add-cart:hover { background: var(--primary); color: white; }
-        .see-more-container { text-align: center; margin-top: 50px; }
-        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
-        .btn-outline:hover { background: var(--primary); color: white; }
-
-        /* --- SHOP PAGE FILTERS --- */
-        .page-banner { text-align: center; padding: 40px 20px; background: var(--section-brown); margin-bottom: 30px; }
-        .shop-container { max-width: 1400px; margin: 0 auto; padding: 0 20px 60px; display: flex; gap: 40px; align-items: flex-start; }
-        .sidebar { flex: 0 0 280px; background: var(--white); padding: 25px; border-radius: 15px; position: sticky; top: 110px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); transition: 0.3s; z-index: 900; }
-        .sidebar.mobile-active { transform: translateY(0); }
-        .widget { margin-bottom: 30px; border-bottom: 1px solid #f5f5f5; padding-bottom: 20px; }
-        .search-box { position: relative; }
-        .search-box input { width: 100%; padding: 12px; padding-right: 40px; border: 1px solid #eee; border-radius: 8px; background: #fcfcfc; }
-        .search-box i { position: absolute; right: 15px; top: 13px; color: #ccc; }
-        .filter-btn { padding: 10px 15px; cursor: pointer; display: block; color: var(--text-light); border-radius: 6px; margin-bottom: 5px; transition: 0.2s; }
-        .filter-btn:hover, .filter-btn.active { background: var(--primary); color: white; }
-        .shop-content { flex: 1; width: 100%; }
-        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px; }
-        .mobile-filter-trigger { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text-dark); color: white; padding: 12px 25px; border-radius: 30px; z-index: 999; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
-
-        /* --- PRODUCT DETAILS VIEW --- */
-        .product-wrapper { display: flex; gap: 50px; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); margin-bottom: 50px; align-items: flex-start; }
-        .product-img { flex: 1; border-radius: 10px; overflow: hidden; height: 500px; position: relative; }
-        .product-img img { width: 100%; height: 100%; object-fit: cover; }
-        .product-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .p-name { font-size: 2.5rem; margin-bottom: 15px; line-height: 1.2; }
-        .p-price { font-size: 1.8rem; color: var(--primary); font-weight: 700; margin-bottom: 25px; }
-        .options-box { background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #eee; }
-        .option-row { margin-bottom: 15px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
-        .qty-input { padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 80px; text-align: center; }
-        .btn-wish { width: 50px; height: 50px; border: 1px solid #ddd; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; font-size: 1.2rem; }
-        .btn-wish.active { border-color: var(--heart-red); color: var(--heart-red); }
-        .tabs-container { margin-bottom: 60px; }
-        .tabs-header { display: flex; gap: 30px; border-bottom: 2px solid #eee; margin-bottom: 30px; }
-        .tab-btn { padding: 10px 0; font-size: 1.1rem; font-weight: 600; color: #888; cursor: pointer; background: none; border: none; transition: 0.3s; }
-        .tab-btn:hover { color: var(--primary); }
-        .tab-btn.active { color: var(--text-dark); border-bottom: 2px solid var(--primary); }
-        .tab-content { display: none; line-height: 1.6; }
-        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
-
-        /* --- CART VIEW --- */
-        .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        .cart-card { background: white; border-radius: 15px; padding: 20px; display: flex; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.03); margin-bottom: 20px; border: 1px solid #f5f5f5; }
-        .cart-img { width: 80px; height: 80px; border-radius: 10px; overflow: hidden; margin-right: 20px; flex-shrink: 0; }
-        .cart-img img { width: 100%; height: 100%; object-fit: cover; }
-        .cart-details { flex: 1; }
-        .qty-control { display: flex; align-items: center; gap: 10px; }
-        .cart-summary { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: fit-content; border: 1px solid #f5f5f5; }
-        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; }
-        .checkout-form .form-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
-        .btn-checkout { width: 100%; padding: 15px; background: var(--success-green); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s; }
-        .btn-checkout:hover { background: #27ae60; transform: translateY(-2px); }
-        .order-type-selector { display: flex; gap: 10px; margin-bottom: 20px; background: #f9f9f9; padding: 5px; border-radius: 8px; }
-        .type-option { flex: 1; text-align: center; padding: 10px; cursor: pointer; border-radius: 6px; font-weight: 600; transition: 0.3s; }
-        .type-option.active { background: white; color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-
-        /* --- CUSTOM CAKE VIEW --- */
-        .form-container { width: 1000px; max-width: 90%; background: white; margin: 60px auto; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.05); display: flex; overflow: hidden; min-height: 600px; }
-        .visual-side { flex: 1; background: url('https://images.unsplash.com/photo-1562772379-0872a4d944d3?auto=format&fit=crop&w=800') center/cover; position: relative; padding: 40px; display: flex; align-items: center; justify-content: center; color: white; }
-        .visual-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(198, 156, 109, 0.9); }
-        .visual-content { position: relative; z-index: 2; text-align: center; }
-        .form-side { flex: 1.2; padding: 50px; }
-        .input-group { position: relative; margin-bottom: 25px; }
-        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; background: transparent; transition: 0.3s; font-family: inherit; }
-        .input-group label { position: absolute; top: 14px; left: 15px; color: #999; pointer-events: none; transition: 0.3s; background: white; padding: 0 5px; }
-        .input-group input:focus ~ label, .input-group input:not(:placeholder-shown) ~ label,
-        .input-group select:focus ~ label, .input-group select:valid ~ label,
-        .input-group textarea:focus ~ label, .input-group textarea:not(:placeholder-shown) ~ label { top: -10px; left: 10px; color: var(--primary); font-size: 0.8rem; font-weight: 600; }
-        .addons-section { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px dashed #ddd; }
-        .addon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .addon-checkbox { display: flex; align-items: center; cursor: pointer; padding: 8px; background: white; border: 1px solid #eee; border-radius: 4px; }
-        .addon-checkbox input { margin-right: 10px; width: auto; }
-
-        /* --- WISHLIST VIEW --- */
-        .wishlist-grid { max-width: 1000px; margin: 40px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
-        .wish-item { background: white; border-radius: 15px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #f5f5f5; }
-        .item-left { display: flex; align-items: center; gap: 20px; }
-        .wish-img { width: 100px; height: 100px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
-        .wish-img img { width: 100%; height: 100%; object-fit: cover; }
-        .btn-remove { width: 40px; height: 40px; border-radius: 50%; background: #fff0f0; color: var(--danger); border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.3s; }
-        .btn-remove:hover { background: var(--danger); color: white; transform: rotate(90deg); }
-
-        /* --- TESTIMONIALS & NEWSLETTER --- */
-        .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto; }
-        .testimonial-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); position: relative; border: 1px solid #eee; }
-        .quote-icon { font-size: 2rem; color: var(--primary); margin-bottom: 15px; opacity: 0.3; }
-        .testimonial-text { font-style: italic; color: #555; margin-bottom: 20px; line-height: 1.6; }
-        .customer-info { display: flex; align-items: center; gap: 10px; }
-        .customer-name { font-weight: 600; font-family: 'Playfair Display', serif; }
-        .stars { color: #f1c40f; font-size: 0.8rem; }
-
-        .newsletter-section { background-color: var(--text-dark); color: white; text-align: center; }
-        .newsletter-form { max-width: 500px; margin: 30px auto 0; display: flex; gap: 10px; }
-        .newsletter-input { flex: 1; padding: 15px; border-radius: 4px; border: none; outline: none; }
-        .newsletter-btn { padding: 15px 30px; background: var(--primary); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; text-transform: uppercase; }
-        .newsletter-btn:hover { background: var(--primary-dark); }
-
-        /* --- GALLERY & CONTACT --- */
-        .gallery-wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 10px; }
-        .gallery-item { height: 300px; overflow: hidden; cursor: pointer; }
-        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
-        .gallery-item:hover img { transform: scale(1.15); filter: brightness(70%); }
-        .custom-banner { background: url('https://images.unsplash.com/photo-1556910103-1c02745a30bf?auto=format&fit=crop&w=1600') center/cover fixed; position: relative; padding: 120px 20px; text-align: center; }
-        .custom-content { position: relative; z-index: 2; background: rgba(255,255,255,0.95); display: inline-block; padding: 60px; max-width: 700px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-
-        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; background: #222; color: white; }
-        .contact-map iframe { width: 100%; height: 100%; min-height: 400px; filter: grayscale(100%); border: 0; }
-        .contact-info { padding: 60px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-        .socials { display: flex; justify-content: center; gap: 20px; margin-top: 15px; }
-        .socials i { font-size: 1.8rem; cursor: pointer; color: white; transition: 0.3s; }
-        .socials i:hover { color: var(--primary); }
-        footer { background: #1a1a1a; color: #888; padding: 40px 0; text-align: center; border-top: 1px solid #333; }
-
-        /* TOAST & MODALS */
-        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 50px; padding: 16px 24px; position: fixed; z-index: 3000; left: 50%; bottom: 30px; transform: translateX(-50%); opacity: 0; transition: 0.5s; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
-        #toast.success { background-color: var(--white); color: #333; border-left: 5px solid var(--success-green); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        #toast.error { background-color: var(--white); color: #333; border-left: 5px solid var(--danger); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2500; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
-        .modal-overlay.active { display: flex; }
-        .modal-box { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; animation: popIn 0.3s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        /* --- RESPONSIVE --- */
-        @media (max-width: 900px) {
-            .nav-links { display: none; }
-            .hamburger { display: block; }
-            .navbar { justify-content: center; }
-            .logo { margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%); }
-            .nav-icons { position: absolute; right: 0; }
-            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
-            .features-grid, .testimonial-grid, .cart-layout, .contact-grid { grid-template-columns: 1fr; gap: 20px; }
-            .form-container { flex-direction: column; width: 95%; margin: 30px auto; min-height: auto; }
-            .visual-side { padding: 60px 20px; }
-            .card-img-box { height: 160px; }
-            .quick-view { display: none; }
-            .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
-            .sidebar { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: white; z-index: 2000; overflow-y: auto; transform: translateY(100%); }
-            .mobile-filter-trigger { display: block; }
-            .product-wrapper { flex-direction: column; padding: 20px; }
-            .hero-content h1 { font-size: 2.5rem; }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="Explore Soft Cake’s cakes, savouries and sweets or request a custom cake from our bakery in Piliyandala.">
+  <title>Soft Cake by Gangani | Bakery in Piliyandala</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/soft-cake-favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/preloader.js" defer></script>
+  <script type="module" src="/store.js"></script>
+  <script type="module" src="/showcase.js"></script>
 </head>
-<body id="body-lock">
-
-    <script>
-        const SUPABASE_URL = 'https://spgyumqirgooxugpulve.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_LME1LkwT2fc--JQcuMIQGg_JJ_sTdAI';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    </script>
-
-    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleDrawer()"></div>
-    <div class="mobile-drawer" id="mobileDrawer">
-        <span class="drawer-close" onclick="toggleDrawer()">×</span>
-        <a onclick="navigateTo('home'); toggleDrawer()" class="drawer-link">Home</a>
-        <a onclick="navigateTo('shop'); toggleDrawer()" class="drawer-link">Shop Menu</a>
-        <a onclick="navigateTo('custom'); toggleDrawer()" class="drawer-link" style="color:var(--primary)">Custom Cake</a>
-        <a onclick="navigateTo('cart'); toggleDrawer()" class="drawer-link">My Cart</a>
-        <a onclick="navigateTo('wishlist'); toggleDrawer()" class="drawer-link">Wishlist</a>
-        <a href="#contact" onclick="toggleDrawer()" class="drawer-link">Contact</a>
+<body data-page="index">
+  <a class="skip-link" href="#main">Skip to content</a>
+<div class="announcement"><span class="announcement-message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg> Piliyandala bakery · Pickup and delivery requests</span>
+</div>
+<header class="site-header">
+  <div class="wrap site-nav">
+    <a class="brand" href="/"><img src="/assets/soft-cake-logo.webp" alt="" width="52" height="52"><span>Soft Cake <small>BY GANGANI</small></span></a>
+    <button type="button" class="icon-button mobile-menu" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav id="main-nav" aria-label="Main navigation"><a href="/shop.html">Menu</a><a href="/custom-cake.html">Custom Cakes</a><a href="/index.html#about">About</a><a href="/index.html#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button type="button" class="icon-button nav-search" data-search-launch aria-label="Search the bakery menu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="5.75"/><path d="m15 15 4.75 4.75"/></svg></button>
+      <a class="icon-button profile-link" href="/login.html" aria-label="Checkout details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.1"/><path d="M5 20v-1.1c0-3.2 3-5.2 7-5.2s7 2 7 5.2V20"/></svg></a>
+      <a class="icon-button" href="/wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.4-8.8 9.4-8.8 9.4S3.2 13 3.2 8.6a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg></a>
+      <a class="icon-button bag-link" href="/cart.html"><span class="screen-reader">Shopping bag</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12h-17L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bag-count">0</span></a>
     </div>
-
-    <div id="toast">
-        <i class="fas fa-info-circle"></i> <span id="toast-msg">Notification</span>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow hero-label"><span></span> BAKING IN PILIYANDALA SINCE 2003</p>
+    <h1>Make it a <em>Soft Cake</em> kind of day.</h1>
+    <p class="hero-intro">Choose a cake, add a personal message and review your estimate before sending it on WhatsApp.</p>
+    <div class="button-row"><a class="button primary" href="/shop.html">Explore the menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button secondary" href="/custom-cake.html">Design a custom cake</a></div>
+  </div>
+  <section class="hero-showcase" aria-label="Bakery highlights" aria-roledescription="carousel">
+    <div class="hero-photo" data-showcase-stage>
+      <figure class="showcase-slide" id="showcase-chocolate" data-slide-name="Chocolate cake">
+        <img src="/assets/luxe-hero.webp" srcset="/assets/luxe-hero-small.webp 760w, /assets/luxe-hero.webp 1440w" sizes="(max-width: 720px) 90vw, 52vw" width="1440" height="960" fetchpriority="high" data-preloader-image alt="A layered chocolate cake topped with chocolate frosting and shavings">
+        <figcaption><span>CAKE INSPIRATION</span><strong>Chocolate cake</strong><a href="/product-details.html?id=502" aria-label="View chocolate cake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></figcaption>
+      </figure>
+      <figure class="showcase-slide" id="showcase-celebration" data-slide-name="Celebration cake" hidden>
+        <img src="/assets/luxe-celebration.webp" width="1152" height="768" fetchpriority="low" decoding="async" alt="A rose-coloured celebration cake decorated with flowers">
+        <figcaption><span>CUSTOM CAKE INSPIRATION</span><strong>Celebration cake</strong><a href="/custom-cake.html" aria-label="Design a celebration cake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></figcaption>
+      </figure>
+      <figure class="showcase-slide" id="showcase-cupcakes" data-slide-name="Chocolate cupcakes" hidden>
+        <img src="/assets/luxe-cupcake.webp" width="840" height="560" fetchpriority="low" decoding="async" alt="Chocolate cupcakes with swirls of cocoa frosting">
+        <figcaption><span>SWEET INSPIRATION</span><strong>Chocolate cupcakes</strong><a href="/product-details.html?id=404" aria-label="View chocolate cupcakes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></figcaption>
+      </figure>
     </div>
-
-    <div class="modal-overlay" id="quickCartModal">
-        <div class="modal-box">
-            <h3 id="qm-title">Product Name</h3>
-            <p id="qm-price" style="color:var(--primary); font-weight:700; margin: 10px 0;">Rs. 0</p>
-            <div style="display:flex; justify-content:center; gap:10px; margin: 20px 0;">
-                <button class="btn" style="padding: 5px 15px;" onclick="updateModalQty(-1)">-</button>
-                <input type="number" id="qm-qty" value="1" min="1" style="width:50px; text-align:center; border:1px solid #ddd;">
-                <button class="btn" style="padding: 5px 15px;" onclick="updateModalQty(1)">+</button>
-            </div>
-            <p id="qm-error" style="color:red; font-size:0.8rem; display:none; margin-bottom:10px;"></p>
-            <div style="display:flex; gap:10px;">
-                <button class="btn" style="background:#eee; color:#333; flex:1;" onclick="closeQuickModal()">Cancel</button>
-                <button class="btn" style="flex:1;" onclick="confirmQuickAdd()">Add</button>
-            </div>
-        </div>
+    <div class="showcase-controls" hidden>
+      <div class="showcase-arrows">
+        <button class="icon-button" type="button" aria-label="Previous highlight" data-showcase-previous><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Next highlight" data-showcase-next><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="showcase-pagination" role="group" aria-label="Choose a highlight">
+        <button type="button" aria-label="Show chocolate cake" aria-controls="showcase-chocolate" aria-current="true" data-showcase-select></button>
+        <button type="button" aria-label="Show celebration cake" aria-controls="showcase-celebration" data-showcase-select></button>
+        <button type="button" aria-label="Show chocolate cupcakes" aria-controls="showcase-cupcakes" data-showcase-select></button>
+      </div>
+      <span class="showcase-count" aria-hidden="true"><b data-showcase-count>01</b><span>/</span><span data-showcase-total>03</span></span>
+      <span class="screen-reader" role="status" data-showcase-status></span>
     </div>
-
-    <header>
-        <div class="navbar">
-            <div class="hamburger" onclick="toggleDrawer()"><i class="fas fa-bars"></i></div>
-            <div class="logo">
-                <a onclick="navigateTo('home')" style="cursor:pointer;"><img src="logo.png" alt="Soft Cake" onerror="this.src='https://placehold.co/150x60?text=Soft+Cake'"></a>
-            </div>
-            <nav class="nav-links">
-                <a onclick="navigateTo('home')">Home</a>
-                <a onclick="navigateTo('shop')">Shop</a>
-                <a onclick="navigateTo('custom')">Custom Cake</a>
-                <a href="#contact">Contact</a>
-            </nav>
-            <div class="nav-icons">
-                <a onclick="showToast('Login feature coming soon!', 'info')"><i class="fas fa-user"></i></a>
-                <a onclick="navigateTo('wishlist')"><i class="fas fa-heart"></i></a>
-                <a onclick="navigateTo('cart')"><i class="fas fa-shopping-cart"></i> <span class="cart-badge" id="cart-count">0</span></a>
-            </div>
-        </div>
-    </header>
-
-    <div id="view-home" class="view-section active">
-        <section class="hero">
-            <div class="hero-overlay"></div>
-            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1920');"></div>
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1557308536-ee471ef2c39a?auto=format&fit=crop&w=1920');"></div>
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1920');"></div>
-            <div class="hero-content">
-                <h1>Experience the Softness</h1>
-                <p>Handcrafted Cakes, Savouries, and Sweets baked with passion.</p>
-                <div class="hero-btn"><a onclick="navigateTo('shop')" class="btn">Shop Now</a></div>
-            </div>
-        </section>
-
-        <section class="section-padding bg-white">
-            <div class="features-grid">
-                <div class="feature-box" data-aos="fade-up">
-                    <i class="fas fa-bread-slice feature-icon"></i>
-                    <h3>Freshly Baked</h3>
-                    <p>Baked fresh every morning using the finest premium ingredients.</p>
-                </div>
-                <div class="feature-box" data-aos="fade-up" data-aos-delay="100">
-                    <i class="fas fa-shipping-fast feature-icon"></i>
-                    <h3>Fast Delivery</h3>
-                    <p>Quick and safe delivery right to your doorstep within Piliyandala.</p>
-                </div>
-                <div class="feature-box" data-aos="fade-up" data-aos-delay="200">
-                    <i class="fas fa-medal feature-icon"></i>
-                    <h3>Premium Quality</h3>
-                    <p>We use high-quality butter and fresh cream for that perfect taste.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="section-padding bg-brown">
-            <div class="section-header" data-aos="fade-up">
-                <h2>Most Sold Items</h2>
-                <div class="separator"></div>
-                <p>Our customers' absolute favorites</p>
-            </div>
-            <div class="product-grid" id="home-featured-grid"></div>
-            <div class="see-more-container">
-                <a onclick="navigateTo('shop')" class="btn btn-outline">See All Popular</a>
-            </div>
-        </section>
-
-        <section class="section-padding bg-white">
-            <div class="section-header" data-aos="fade-up">
-                <h2>Savoury Delights</h2>
-                <div class="separator"></div>
-                <p>Fresh Sandwiches, Rolls & Patties</p>
-            </div>
-            <div class="product-grid" id="home-savoury-grid"></div>
-            <div class="see-more-container">
-                <a onclick="navigateTo('shop'); setTimeout(()=>{setCategory('savoury')}, 100)" class="btn btn-outline">View Savoury</a>
-            </div>
-        </section>
-
-        <section class="section-padding bg-brown">
-            <div class="section-header" data-aos="fade-up">
-                <h2>Premium Cakes</h2>
-                <div class="separator"></div>
-                <p>Our Signature Cakes</p>
-            </div>
-            <div class="product-grid" id="home-cakes-grid"></div>
-            <div class="see-more-container">
-                <a onclick="navigateTo('shop'); setTimeout(()=>{setCategory('cakes')}, 100)" class="btn btn-outline">View Cakes</a>
-            </div>
-        </section>
-
-        <section class="custom-banner">
-            <div class="custom-content" data-aos="zoom-in">
-                <h2>Customize Your Dream Cake</h2>
-                <div class="separator"></div>
-                <p style="color: #666; margin-bottom: 20px; line-height: 1.6;">Whether it's a wedding, birthday, or anniversary, we bring your imagination to life.</p>
-                <a onclick="navigateTo('custom')" class="btn">Start Designing</a>
-            </div>
-        </section>
-
-        <section class="section-padding bg-white">
-            <div class="section-header" data-aos="fade-up">
-                <h2>Customer Love</h2>
-                <div class="separator"></div>
-                <p>What our happy clients say</p>
-            </div>
-            <div class="testimonial-grid">
-                <div class="testimonial-card" data-aos="fade-up">
-                    <i class="fas fa-quote-left quote-icon"></i>
-                    <p class="testimonial-text">"The ribbon cake was absolutely stunning and tasted divine! Best bakery in Piliyandala."</p>
-                    <div class="customer-info">
-                        <div class="customer-name">Amal Perera</div>
-                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                    </div>
-                </div>
-                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="100">
-                    <i class="fas fa-quote-left quote-icon"></i>
-                    <p class="testimonial-text">"Ordered savory boxes for my office party. Fresh, crispy, and delivered right on time."</p>
-                    <div class="customer-info">
-                        <div class="customer-name">Dilani Silva</div>
-                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                    </div>
-                </div>
-                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="200">
-                    <i class="fas fa-quote-left quote-icon"></i>
-                    <p class="testimonial-text">"My kids love the chocolate cupcakes. Soft Cake never disappoints with quality."</p>
-                    <div class="customer-info">
-                        <div class="customer-name">Kasun D.</div>
-                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="gallery" class="section-padding bg-brown">
-            <div class="section-header" data-aos="fade-up">
-                <h2>Our Gallery</h2>
-                <div class="separator"></div>
-            </div>
-            <div class="gallery-wrapper">
-                <div class="gallery-item" data-aos="zoom-in"><img src="https://images.unsplash.com/photo-1563729784474-d779b95f8bc2?auto=format&fit=crop&w=600" alt=""></div>
-                <div class="gallery-item" data-aos="zoom-in" data-aos-delay="100"><img src="https://images.unsplash.com/photo-1550617931-e17a7b70dce2?auto=format&fit=crop&w=600" alt=""></div>
-                <div class="gallery-item" data-aos="zoom-in" data-aos-delay="200"><img src="https://images.unsplash.com/photo-1579306194872-64d3b7bac4c2?auto=format&fit=crop&w=600" alt=""></div>
-                <div class="gallery-item" data-aos="zoom-in" data-aos-delay="300"><img src="https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=600" alt=""></div>
-            </div>
-        </section>
-
-        <section class="section-padding newsletter-section">
-            <div data-aos="fade-up">
-                <h2>Join Our Sweet Club</h2>
-                <p style="color: #ccc; margin-top: 10px;">Get exclusive offers and new product alerts!</p>
-                <form class="newsletter-form">
-                    <input type="email" placeholder="Your Email Address" class="newsletter-input" required>
-                    <button type="submit" class="newsletter-btn">Subscribe</button>
-                </form>
-            </div>
-        </section>
+  </section>
+</section>
+<section class="category-strip" aria-label="Menu categories">
+  <div class="wrap category-grid">
+    <a href="/shop.html?cat=cakes"><span>Cakes<small>For celebrations big and small</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    <a href="/shop.html?cat=savoury"><span>Savouries<small>Rolls, sandwiches and more</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    <a href="/shop.html?cat=sweets"><span>Sweets<small>Éclairs, cupcakes and treats</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+  </div>
+</section>
+<section class="wrap section" aria-labelledby="featured-title" data-reveal>
+  <div class="section-heading"><div><p class="eyebrow">FROM THE MENU</p><h2 id="featured-title">Bakery favourites</h2></div><a class="text-link" href="/shop.html">View the full menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+  <div id="featured" class="product-grid" aria-live="polite"><p role="status">Loading the menu…</p></div>
+</section>
+<section class="occasion" aria-labelledby="occasion-title" data-reveal>
+  <div class="wrap occasion-grid">
+    <img src="/assets/luxe-celebration.webp" width="1152" height="768" loading="lazy" alt="Decorated celebration cake for custom cake inspiration">
+    <div data-reactive><p class="eyebrow">MADE FOR YOUR OCCASION</p><h2 id="occasion-title">A cake that feels like you.</h2><p>Pick your flavour, tell us what you’re celebrating and share your inspiration on WhatsApp. We’ll talk through the design and confirm your quote.</p><a class="button primary" href="/custom-cake.html">Plan your cake <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+<section class="wrap section finder" id="occasion-finder" aria-labelledby="finder-title" hidden data-reveal>
+  <div class="finder-intro">
+    <h2 id="finder-title">What are you planning?</h2>
+    <p class="muted">Choose an occasion to see items from the bakery menu.</p>
+    <div class="finder-options" aria-label="Occasions">
+      <button type="button" class="button secondary" data-occasion="cakes" aria-pressed="true">A celebration</button>
+      <button type="button" class="button secondary" data-occasion="savoury" aria-pressed="false">A get-together</button>
+      <button type="button" class="button secondary" data-occasion="sweets" aria-pressed="false">Something sweet</button>
     </div>
-
-    <div id="view-shop" class="view-section">
-        <div class="page-banner">
-            <h1>Our Collection</h1>
-            <p>Handcrafted with love, baked to perfection.</p>
-        </div>
-        <div class="shop-container">
-            <aside class="sidebar" id="filterSidebar">
-                <div class="widget">
-                    <h3>Search</h3>
-                    <div class="search-box">
-                        <input type="text" id="shop-search" placeholder="Search..." onkeyup="filterShop()">
-                        <i class="fas fa-search"></i>
-                    </div>
-                </div>
-                <div class="widget">
-                    <h3>Category</h3>
-                    <div id="category-filters">
-                        <div class="filter-btn active" onclick="setCategory('all')">All Products</div>
-                        <div class="filter-btn" onclick="setCategory('cakes')">Cakes</div>
-                        <div class="filter-btn" onclick="setCategory('savoury')">Savoury</div>
-                        <div class="filter-btn" onclick="setCategory('sweets')">Sweets</div>
-                    </div>
-                </div>
-                <div class="widget">
-                    <h3>Max Price: <span id="price-val">Rs. 5000</span></h3>
-                    <input type="range" id="price-range" min="0" max="5000" value="5000" style="width:100%" oninput="filterShop()">
-                </div>
-                <button class="btn" style="width:100%" onclick="closeSidebar()">Apply / Close</button>
-            </aside>
-
-            <main class="shop-content">
-                <div style="margin-bottom:20px; color:#888;" id="shop-result-count">Showing all products</div>
-                <div class="shop-grid" id="shop-grid"></div>
-            </main>
-        </div>
-        <div class="mobile-filter-trigger" onclick="openSidebar()"><i class="fas fa-sliders-h"></i> Filters</div>
+  </div>
+  <div class="finder-result" id="finder-result" aria-live="polite"></div>
+</section>
+<section id="about" class="wrap section info-grid">
+  <div><p class="eyebrow">OUR BAKERY</p><h2>Baking in Piliyandala since 2003.</h2><p>Soft Cake by Gangani makes cakes and small bites for celebrations, gatherings and the days that just need something sweet.</p></div>
+  <div id="contact">
+    <p class="eyebrow">FIND US</p><h2>Come say hello.</h2>
+    <address>No 65/1, Kumudumawatha<br>Nampamunuwa, Piliyandala</address>
+    <div class="contact-links">
+      <a href="https://maps.app.goo.gl/gDZP7xyQ6bYFudi88" target="_blank" rel="noopener noreferrer" aria-label="Directions" title="Directions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+      </a>
+      <a id="contact-whatsapp" href="https://wa.me/94704287604" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.9A8.5 8.5 0 0 1 8 19.4L3.5 20.5l1.2-4.4A8.5 8.5 0 1 1 20.5 11.9Z"/><path d="m9.4 8.2 1.1 1.9-1.1 1.2a6 6 0 0 0 3.4 3.4l1.2-1.1 1.8 1.1c.3.2.4.6.2.9-.4.7-1.2 1.1-2 1-3.2-.5-6.1-3.4-6.6-6.6-.1-.8.3-1.6 1-2 .4-.2.8-.1 1 .2Z" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a href="https://instagram.com/soft_cakes_by_gangani?igshid=OGQ5ZDc2ODk2ZA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a href="https://web.facebook.com/profile.php?id=61584808556476" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.2v2.2H7.4V13h2.8v8Z"/></svg>
+      </a>
     </div>
-
-    <div id="view-details" class="view-section">
-        <div style="max-width:1200px; margin:40px auto; padding:0 20px;">
-            <a onclick="navigateTo('shop')" style="display:inline-block; margin-bottom:20px; cursor:pointer;"><i class="fas fa-arrow-left"></i> Back to Shop</a>
-            <div class="product-wrapper">
-                <div class="product-img">
-                    <img id="detail-img" src="" alt="">
-                </div>
-                <div class="product-info">
-                    <div id="detail-cat" style="color:#888; text-transform:uppercase; font-size:0.9rem; margin-bottom:10px;"></div>
-                    <h1 class="p-name" id="detail-name"></h1>
-                    <div class="p-price" id="detail-price"></div>
-                    <p style="margin-bottom:20px; line-height:1.6;" id="detail-desc"></p>
-                    
-                    <div class="options-box">
-                        <div id="cake-options" style="display:none;">
-                            <div class="option-row">
-                                <strong>Weight:</strong>
-                                <input type="number" id="detail-kg" value="1" min="0" style="width:60px; padding:5px;"> kg 
-                                <input type="number" id="detail-g" value="0" step="50" min="0" style="width:60px; padding:5px;"> g
-                            </div>
-                        </div>
-                        <div class="option-row">
-                            <strong>Quantity:</strong>
-                            <input type="number" id="detail-qty" value="1" min="1" class="qty-input">
-                        </div>
-                        <div style="border-top:1px solid #ddd; margin-top:15px; padding-top:15px; display:flex; justify-content:space-between; align-items:center;">
-                            <strong>Total:</strong>
-                            <span id="detail-total" style="font-size:1.3rem; color:var(--primary); font-weight:700;">Rs. 0</span>
-                        </div>
-                    </div>
-
-                    <div style="display:flex; gap:15px;">
-                        <button class="btn" style="flex:1;" onclick="addToCartFromDetails()">Add to Cart</button>
-                        <div class="btn-wish" id="detail-wish-btn" onclick="toggleDetailWishlist()"><i class="fas fa-heart"></i></div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="tabs-container">
-                <div class="tabs-header">
-                    <button class="tab-btn active" onclick="openTab('t-desc')">Description</button>
-                    <button class="tab-btn" onclick="openTab('t-ingr')">Ingredients</button>
-                </div>
-                <div id="t-desc" class="tab-content active">
-                    <p>Made with the finest ingredients daily at Soft Cake. Our bakers put passion into every detail, ensuring every bite is a delightful experience.</p>
-                </div>
-                <div id="t-ingr" class="tab-content">
-                    <p>Flour, Sugar, Eggs, Butter, Milk, Natural Flavors. (Allergen info: Contains Dairy and Gluten. May contain traces of nuts).</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="view-cart" class="view-section">
-        <div class="section-header" style="margin-top:40px;">
-            <h2>Your Shopping Bag</h2>
-        </div>
-        <div class="cart-layout" id="cart-container">
-            <div style="display:flex; flex-direction:column; gap:20px;" id="cart-list">
-                </div>
-            <div class="cart-summary">
-                <h3 style="border-bottom:2px solid #f5f5f5; padding-bottom:15px; margin-bottom:20px;">Order Summary</h3>
-                <div class="order-type-selector">
-                    <div class="type-option" id="opt-delivery" onclick="setOrderType('delivery')">Delivery</div>
-                    <div class="type-option active" id="opt-takeaway" onclick="setOrderType('takeaway')">Takeaway</div>
-                </div>
-                <div class="summary-row"><span>Subtotal</span><span id="c-subtotal">Rs. 0</span></div>
-                <div class="summary-row"><span>Delivery Fee</span><span id="c-delivery">Rs. 0</span></div>
-                <div class="summary-row" style="font-weight:700; font-size:1.2rem; margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
-                    <span>Total</span><span id="c-total" style="color:var(--primary);">Rs. 0</span>
-                </div>
-                
-                <div class="checkout-form" style="margin-top:20px;">
-                    <input type="text" id="c-name" class="form-input" placeholder="Your Full Name">
-                    <input type="tel" id="c-mobile" class="form-input" placeholder="Mobile Number">
-                    <label style="font-size:0.8rem; color:#666;">Date Needed:</label>
-                    <input type="date" id="c-date" class="form-input">
-                    <textarea id="c-address" class="form-input" placeholder="Delivery Address" style="display:none; height:80px;"></textarea>
-                    
-                    <button class="btn-checkout" onclick="checkout()">
-                        <i class="fab fa-whatsapp"></i> Confirm Order
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div id="cart-empty" style="text-align:center; padding:50px; display:none;">
-            <i class="fas fa-shopping-basket" style="font-size:4rem; color:#eee; margin-bottom:20px;"></i>
-            <h3>Your bag is empty</h3>
-            <button class="btn" onclick="navigateTo('shop')">Browse Products</button>
-        </div>
-    </div>
-
-    <div id="view-wishlist" class="view-section">
-        <div class="section-header" style="margin-top:40px;">
-            <h2>Your Wishlist</h2>
-        </div>
-        <div class="wishlist-grid" id="wishlist-container"></div>
-        <div id="wishlist-empty" style="text-align:center; padding:50px; display:none;">
-            <i class="far fa-heart" style="font-size:4rem; color:#eee; margin-bottom:20px;"></i>
-            <h3>No favorites yet</h3>
-            <button class="btn" onclick="navigateTo('shop')">Start Shopping</button>
-        </div>
-    </div>
-
-    <div id="view-custom" class="view-section">
-        <div class="form-container" data-aos="fade-up">
-            <div class="visual-side">
-                <div class="visual-overlay"></div>
-                <div class="visual-content">
-                    <div style="font-size: 4rem; margin-bottom: 10px;"><i class="fas fa-birthday-cake"></i></div>
-                    <h2>Bake Your<br>Imagination</h2>
-                    <p>Tell us what you dream of, and our artisan bakers will bring it to life.</p>
-                </div>
-            </div>
-            <div class="form-side">
-                <div class="header-row">
-                    <h3>Design Details</h3>
-                    <div class="separator" style="margin:5px 0 0 0;"></div>
-                </div>
-                <div class="input-group">
-                    <input type="text" id="cust_name" placeholder=" " required>
-                    <label>Your Name</label>
-                </div>
-                <div class="input-group">
-                    <input type="tel" id="cust_mobile" placeholder=" " required>
-                    <label>Mobile Number</label>
-                </div>
-                <div class="input-group">
-                    <input type="date" id="cust_date" required>
-                    <label>Date Needed</label>
-                </div>
-                <div style="display: flex; gap: 15px;">
-                    <div class="input-group" style="flex: 1;">
-                        <select id="cust_flavor" required>
-                            <option value="" disabled selected></option>
-                            <option value="Butter Cake">Butter Cake</option>
-                            <option value="Chocolate Cake">Chocolate Cake</option>
-                            <option value="Red Velvet">Red Velvet</option>
-                            <option value="Ribbon Cake">Ribbon Cake</option>
-                        </select>
-                        <label>Flavor</label>
-                    </div>
-                    <div class="input-group" style="flex: 1;">
-                        <input type="number" id="cust_weight" placeholder=" " min="1" step="0.5">
-                        <label>Weight (Kg)</label>
-                    </div>
-                </div>
-                <div class="input-group">
-                    <input type="text" id="cust_wording" placeholder=" ">
-                    <label>Wording on Cake</label>
-                </div>
-                <div class="addons-section">
-                    <div style="font-size:0.9rem; margin-bottom:10px; font-weight:600;">Extras:</div>
-                    <div class="addon-grid">
-                        <label class="addon-checkbox"><input type="checkbox" value="Cupcakes"> Cupcakes</label>
-                        <label class="addon-checkbox"><input type="checkbox" value="Candles"> Candles</label>
-                        <label class="addon-checkbox"><input type="checkbox" value="Topper"> Topper</label>
-                        <label class="addon-checkbox"><input type="checkbox" value="Card"> Message Card</label>
-                    </div>
-                </div>
-                <button class="btn" style="width:100%" onclick="sendCustomQuote()">
-                    <i class="fab fa-whatsapp"></i> Request Quote
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <section id="contact" class="contact-grid">
-        <div class="contact-map">
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31693.30066192237!2d79.90425316335198!3d6.801648083866223!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2506e78077553%3A0xc3f8e58f0037a5b3!2sPiliyandala!5e0!3m2!1sen!2slk!4v1689650000000!5m2!1sen!2slk" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
-        <div class="contact-info">
-            <h2>Get in Touch</h2>
-            <p>No 65/1, Kumudumawatha, Piliyandala</p>
-            <div class="socials">
-                <a href="https://web.facebook.com/" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://instagram.com/" target="_blank"><i class="fab fa-instagram"></i></a>
-                <a href="https://wa.me/94704287604" target="_blank"><i class="fab fa-whatsapp"></i></a>
-            </div>
-        </div>
-    </section>
-    <footer>
-        <p>© 2025 Soft Cake. All Rights Reserved.</p>
-    </footer>
-
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        // --- SUPABASE & STATE ---
-        let products = [];
-        let currentFilter = { cat: 'all', search: '', maxPrice: 5000 };
-        let currentDetailId = null;
-        let orderType = 'takeaway';
-        let quickItem = null;
-
-        // Fetch products from Supabase
-        async function fetchProducts() {
-            try {
-                let { data, error } = await supabase.from('products').select('*');
-                if (data) {
-                    products = data;
-                    renderHomeGrid();
-                    renderSpecificRows();
-                    renderShop();
-                } else {
-                    console.error("Supabase Error:", error);
-                    // No fallback needed as user wants full live system, but handle empty gracefully
-                }
-            } catch (err) {
-                console.error("Connection Error:", err);
-            }
-        }
-
-        // --- INIT ---
-        window.onload = function() {
-            AOS.init({ once: true, offset: 50 });
-            updateBadge();
-            fetchProducts(); // Load data from DB
-            
-            // Set Date Min
-            const today = new Date().toISOString().split('T')[0];
-            const dateInputs = [document.getElementById('c-date'), document.getElementById('cust_date')];
-            dateInputs.forEach(input => {
-                if(input) input.setAttribute('min', today);
-            });
-            
-            // Slideshow Logic
-            let sIdx = 0;
-            const slides = document.querySelectorAll('.slide');
-            if(slides.length > 0) {
-                setInterval(() => {
-                    slides[sIdx].classList.remove('active');
-                    sIdx = (sIdx + 1) % slides.length;
-                    slides[sIdx].classList.add('active');
-                }, 5000);
-            }
-        };
-
-        function navigateTo(viewName, param = null) {
-            // Hide all views
-            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-            // Show target
-            const target = document.getElementById('view-' + viewName);
-            if(target) target.classList.add('active');
-            
-            window.scrollTo(0,0);
-
-            // Logic per view
-            if(viewName === 'home') { renderHomeGrid(); renderSpecificRows(); }
-            if(viewName === 'shop') { renderShop(); AOS.refresh(); }
-            if(viewName === 'details' && param) loadProductDetails(param);
-            if(viewName === 'cart') renderCart();
-            if(viewName === 'wishlist') renderWishlist();
-        }
-
-        // --- UI FUNCTIONS ---
-        function toggleDrawer() {
-            const drawer = document.getElementById('mobileDrawer');
-            if (drawer.parentElement.classList.contains('drawer-active')) {
-                drawer.parentElement.classList.remove('drawer-active');
-                document.getElementById('body-lock').style.overflow = 'auto';
-            } else {
-                drawer.parentElement.classList.add('drawer-active');
-                document.getElementById('body-lock').style.overflow = 'hidden';
-                closeSidebar();
-            }
-        }
-        
-        function openSidebar() { document.getElementById('filterSidebar').classList.add('mobile-active'); }
-        function closeSidebar() { document.getElementById('filterSidebar').classList.remove('mobile-active'); }
-        
-        function showToast(msg, type='success') {
-            const t = document.getElementById('toast');
-            document.getElementById('toast-msg').innerText = msg;
-            t.className = `show ${type}`;
-            setTimeout(() => t.className = t.className.replace(`show ${type}`, ''), 3000);
-        }
-
-        // --- HOME LOGIC ---
-        function createProductCardHTML(p, i) {
-             return `
-                <div class="product-card" onclick="navigateTo('details', ${p.id})" data-aos="fade-up" data-aos-delay="${i*50}">
-                    <div class="card-img-box">
-                        <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
-                        <div class="quick-view">View Details</div>
-                    </div>
-                    <div class="card-info">
-                        <h3>${p.name}</h3>
-                        <span class="price">Rs. ${p.price}.00</span>
-                        <button class="btn-add-cart" onclick="event.stopPropagation(); openQuickAdd(${p.id})">Add to Cart</button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderHomeGrid() {
-            const container = document.getElementById('home-featured-grid');
-            if(!container) return;
-            // Show products marked as sale or just slice first 4 if not enough
-            const featured = products.filter(p => p.is_sale).slice(0, 4);
-            // Fallback if no sale items
-            const displayItems = featured.length > 0 ? featured : products.slice(0, 4);
-            container.innerHTML = displayItems.map((p, i) => createProductCardHTML(p, i)).join('');
-        }
-
-        function renderSpecificRows() {
-            // Render Savoury Row
-            const savContainer = document.getElementById('home-savoury-grid');
-            if(savContainer) {
-                const items = products.filter(p => p.category === 'savoury').slice(0, 4);
-                savContainer.innerHTML = items.map((p, i) => createProductCardHTML(p, i)).join('');
-            }
-            // Render Cake Row
-            const cakeContainer = document.getElementById('home-cakes-grid');
-            if(cakeContainer) {
-                const items = products.filter(p => p.category === 'cakes').slice(0, 4);
-                cakeContainer.innerHTML = items.map((p, i) => createProductCardHTML(p, i)).join('');
-            }
-        }
-
-        // --- SHOP LOGIC ---
-        function setCategory(cat) {
-            currentFilter.cat = cat;
-            document.querySelectorAll('#category-filters .filter-btn').forEach(b => b.classList.remove('active'));
-            const btns = document.querySelectorAll('#category-filters .filter-btn');
-            btns.forEach(btn => {
-                if(btn.innerText.toLowerCase().includes(cat) || (cat==='all' && btn.innerText.includes('All'))) {
-                    btn.classList.add('active');
-                }
-            });
-            renderShop();
-        }
-        function filterShop() {
-            const sInput = document.getElementById('shop-search');
-            const pInput = document.getElementById('price-range');
-            if(sInput) currentFilter.search = sInput.value.toLowerCase();
-            if(pInput) {
-                currentFilter.maxPrice = pInput.value;
-                document.getElementById('price-val').innerText = 'Rs. ' + currentFilter.maxPrice;
-            }
-            renderShop();
-        }
-        function renderShop() {
-            const grid = document.getElementById('shop-grid');
-            if(!grid) return;
-
-            const filtered = products.filter(p => {
-                const matchCat = currentFilter.cat === 'all' || p.category === currentFilter.cat;
-                const matchSearch = p.name.toLowerCase().includes(currentFilter.search);
-                const matchPrice = p.price <= currentFilter.maxPrice;
-                return matchCat && matchSearch && matchPrice;
-            });
-
-            const countEl = document.getElementById('shop-result-count');
-            if(countEl) countEl.innerText = `Showing ${filtered.length} results`;
-            
-            if(filtered.length === 0) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:50px;"><h3>No products found</h3></div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map((p, i) => `
-                <div class="product-card" onclick="navigateTo('details', ${p.id})" data-aos="fade-up">
-                    <div class="card-img-box">
-                        <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
-                        <div class="quick-view">View Details</div>
-                    </div>
-                    <div class="card-info">
-                        <div style="font-size:0.7rem; color:#aaa; text-transform:uppercase;">${p.category}</div>
-                        <h3>${p.name}</h3>
-                        <span class="price">Rs. ${p.price}</span>
-                        <button class="btn-add-cart" onclick="event.stopPropagation(); openQuickAdd(${p.id})">Add to Cart</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // --- QUICK ADD MODAL ---
-        function openQuickAdd(id) {
-            quickItem = products.find(p => p.id === id);
-            if(!quickItem) return;
-
-            document.getElementById('qm-title').innerText = quickItem.name;
-            document.getElementById('qm-price').innerText = 'Rs. ' + quickItem.price;
-            document.getElementById('qm-qty').value = 1;
-            document.getElementById('qm-error').style.display = 'none';
-            document.getElementById('quickCartModal').classList.add('active');
-        }
-        function closeQuickModal() { document.getElementById('quickCartModal').classList.remove('active'); }
-        function updateModalQty(change) {
-            const el = document.getElementById('qm-qty');
-            let val = parseInt(el.value) || 1;
-            val += change;
-            if(val < 1) val = 1;
-            el.value = val;
-        }
-        function confirmQuickAdd() {
-            if(!quickItem) return;
-            const qty = parseInt(document.getElementById('qm-qty').value) || 1;
-            
-            if((quickItem.category === 'savoury' || quickItem.category === 'sweets') && qty < 10) {
-                const err = document.getElementById('qm-error');
-                err.innerText = `Minimum order for ${quickItem.name} is 10.`;
-                err.style.display = 'block';
-                return;
-            }
-            addToCart({ ...quickItem, qty: qty, size: 'Standard', total: quickItem.price * qty });
-            closeQuickModal();
-            showToast("Added to Cart!");
-        }
-
-        // --- PRODUCT DETAILS LOGIC ---
-        function loadProductDetails(id) {
-            currentDetailId = id;
-            const p = products.find(i => i.id === id);
-            if(!p) return;
-
-            document.getElementById('detail-img').src = p.image;
-            document.getElementById('detail-cat').innerText = p.category;
-            document.getElementById('detail-name').innerText = p.name;
-            document.getElementById('detail-desc').innerText = p.description || 'No description available.';
-            document.getElementById('detail-qty').value = 1;
-
-            if(p.category === 'cakes') {
-                document.getElementById('cake-options').style.display = 'block';
-                document.getElementById('detail-price').innerText = `Rs. ${p.price} (1kg Base)`;
-            } else {
-                document.getElementById('cake-options').style.display = 'none';
-                document.getElementById('detail-price').innerText = `Rs. ${p.price}`;
-            }
-
-            // Bind listeners for dynamic price calc
-            ['detail-kg','detail-g','detail-qty'].forEach(elemId => {
-                const elem = document.getElementById(elemId);
-                if(elem) {
-                    elem.onchange = calcDetailTotal;
-                    elem.onkeyup = calcDetailTotal;
-                }
-            });
-            
-            calcDetailTotal();
-            checkWishlistStatus(id);
-        }
-
-        function calcDetailTotal() {
-            if(!currentDetailId) return;
-            const p = products.find(i => i.id === currentDetailId);
-            const qty = parseInt(document.getElementById('detail-qty').value) || 1;
-            let unitPrice = p.price;
-
-            if(p.category === 'cakes') {
-                const kg = parseFloat(document.getElementById('detail-kg').value) || 0;
-                const g = parseFloat(document.getElementById('detail-g').value) || 0;
-                
-                let totalG = (kg * 1000) + g;
-                if(totalG <= 0) totalG = 1000;
-                
-                unitPrice = totalG * (p.price / 1000);
-            }
-            document.getElementById('detail-total').innerText = 'Rs. ' + Math.floor(unitPrice * qty);
-        }
-
-        function addToCartFromDetails() {
-            if(!currentDetailId) return;
-            const p = products.find(i => i.id === currentDetailId);
-            const qty = parseInt(document.getElementById('detail-qty').value) || 1;
-            
-            if((p.category === 'savoury' || p.category === 'sweets') && qty < 10) {
-                showToast(`Minimum order for ${p.name} is 10.`, 'error');
-                return;
-            }
-
-            let size = "Standard";
-            let total = 0;
-            let unitPrice = p.price;
-
-            if(p.category === 'cakes') {
-                const kg = parseFloat(document.getElementById('detail-kg').value) || 0;
-                const g = parseFloat(document.getElementById('detail-g').value) || 0;
-                let totalG = (kg * 1000) + g;
-                if(totalG <= 0) totalG = 1000;
-                
-                unitPrice = totalG * (p.price / 1000);
-                
-                if(totalG >= 1000) {
-                    if(totalG % 1000 === 0) size = (totalG/1000) + "kg";
-                    else size = (totalG/1000).toFixed(2) + "kg";
-                } else {
-                    size = totalG + "g";
-                }
-            }
-            
-            total = Math.floor(unitPrice * qty);
-            
-            addToCart({ ...p, qty, size, total });
-            showToast("Added to Cart!");
-        }
-
-        function openTab(id) {
-            document.querySelectorAll('.tab-content').forEach(c => c.style.display='none');
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).style.display='block';
-            event.target.classList.add('active');
-        }
-
-        // --- CART LOGIC (Still LocalStorage for Guest Cart) ---
-        function addToCart(itemObj) {
-            let cart = JSON.parse(localStorage.getItem('softCakeCart')) || [];
-            cart.push(itemObj);
-            localStorage.setItem('softCakeCart', JSON.stringify(cart));
-            updateBadge();
-        }
-
-        function updateBadge() {
-            let cart = JSON.parse(localStorage.getItem('softCakeCart')) || [];
-            const badge = document.getElementById('cart-count');
-            if(badge) badge.innerText = cart.length;
-        }
-
-        function renderCart() {
-            let cart = JSON.parse(localStorage.getItem('softCakeCart')) || [];
-            const container = document.getElementById('cart-list');
-            const summary = document.querySelector('.cart-summary');
-            const empty = document.getElementById('cart-empty');
-
-            if(cart.length === 0) {
-                if(container) container.innerHTML = '';
-                if(summary) summary.style.display = 'none';
-                if(empty) empty.style.display = 'block';
-                return;
-            }
-
-            if(empty) empty.style.display = 'none';
-            if(summary) summary.style.display = 'block';
-            
-            let subtotal = 0;
-            if(container) {
-                container.innerHTML = cart.map((item, idx) => {
-                    subtotal += item.total;
-                    return `
-                    <div class="cart-card">
-                        <div class="cart-img"><img src="${item.image}"></div>
-                        <div class="cart-details">
-                            <h4>${item.name}</h4>
-                            <div style="font-size:0.8rem; color:#888;">${item.size}</div>
-                            <div style="font-weight:700; color:var(--primary); margin-top:5px;">Rs. ${item.total}</div>
-                        </div>
-                        <div class="qty-control">
-                            <div style="font-weight:600;">x${item.qty}</div>
-                            <div onclick="removeCartItem(${idx})" style="color:#e63946; cursor:pointer; margin-left:10px;"><i class="fas fa-trash"></i></div>
-                        </div>
-                    </div>`;
-                }).join('');
-            }
-
-            document.getElementById('c-subtotal').innerText = 'Rs. ' + subtotal;
-            const deliveryFee = (orderType === 'delivery') ? 350 : 0;
-            document.getElementById('c-delivery').innerText = 'Rs. ' + deliveryFee;
-            document.getElementById('c-total').innerText = 'Rs. ' + (subtotal + deliveryFee);
-            const addr = document.getElementById('c-address');
-            if(addr) addr.style.display = (orderType === 'delivery') ? 'block' : 'none';
-        }
-
-        function removeCartItem(idx) {
-            let cart = JSON.parse(localStorage.getItem('softCakeCart')) || [];
-            cart.splice(idx, 1);
-            localStorage.setItem('softCakeCart', JSON.stringify(cart));
-            renderCart();
-            updateBadge();
-        }
-
-        function setOrderType(type) {
-            orderType = type;
-            document.querySelectorAll('.type-option').forEach(t => t.classList.remove('active'));
-            document.getElementById('opt-'+type).classList.add('active');
-            renderCart();
-        }
-
-        function checkout() {
-            const name = document.getElementById('c-name').value;
-            const mobile = document.getElementById('c-mobile').value;
-            const date = document.getElementById('c-date').value;
-            const address = document.getElementById('c-address').value;
-
-            if(!name || !mobile || !date) { showToast('Please fill all details', 'error'); return; }
-            if(orderType === 'delivery' && !address) { showToast('Address required for delivery', 'error'); return; }
-
-            let cart = JSON.parse(localStorage.getItem('softCakeCart')) || [];
-            if(cart.length === 0) { showToast('Cart is empty', 'error'); return; }
-
-            let msg = `*🍰 NEW ORDER - SOFT CAKE*%0A`;
-            msg += `Name: ${name}%0APhone: ${mobile}%0ADate: ${date}%0AType: ${orderType.toUpperCase()}%0A`;
-            if(orderType==='delivery') msg += `Address: ${address}%0A`;
-            msg += `----------------%0A`;
-            
-            let total = 0;
-            cart.forEach(i => {
-                msg += `${i.name} (${i.size}) x${i.qty} = Rs.${i.total}%0A`;
-                total += i.total;
-            });
-            const fee = (orderType==='delivery') ? 350 : 0;
-            msg += `----------------%0ASub: Rs.${total}%0AFee: Rs.${fee}%0A*TOTAL: Rs.${total+fee}*`;
-            
-            window.open(`https://wa.me/94704287604?text=${msg}`, '_blank');
-        }
-
-        // --- WISHLIST LOGIC ---
-        function checkWishlistStatus(id) {
-            let wish = JSON.parse(localStorage.getItem('softCakeWish')) || [];
-            const exists = wish.find(i => i.id === id);
-            const btn = document.getElementById('detail-wish-btn');
-            if(btn) {
-                if(exists) btn.classList.add('active');
-                else btn.classList.remove('active');
-            }
-        }
-
-        function toggleDetailWishlist() {
-            let wish = JSON.parse(localStorage.getItem('softCakeWish')) || [];
-            const p = products.find(i => i.id === currentDetailId);
-            if(!p) return;
-            
-            const idx = wish.findIndex(i => i.id === currentDetailId);
-            
-            if(idx > -1) { 
-                wish.splice(idx, 1); 
-                showToast("Removed from Wishlist"); 
-            } else { 
-                wish.push(p); 
-                showToast("Added to Wishlist"); 
-            }
-            
-            localStorage.setItem('softCakeWish', JSON.stringify(wish));
-            checkWishlistStatus(currentDetailId);
-        }
-
-        function renderWishlist() {
-            let wish = JSON.parse(localStorage.getItem('softCakeWish')) || [];
-            const con = document.getElementById('wishlist-container');
-            const empty = document.getElementById('wishlist-empty');
-
-            if(wish.length === 0) { 
-                if(con) con.style.display='none'; 
-                if(empty) empty.style.display='block'; 
-                return; 
-            }
-            if(con) con.style.display='flex'; 
-            if(empty) empty.style.display='none';
-
-            con.innerHTML = wish.map((item, idx) => `
-                <div class="wish-item">
-                    <div class="item-left">
-                        <div class="wish-img"><img src="${item.image}"></div>
-                        <div>
-                            <h3>${item.name}</h3>
-                            <div style="color:var(--primary); font-weight:600;">Rs. ${item.price}</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:10px;">
-                        <button class="btn" style="padding:8px 15px;" onclick="navigateTo('details', ${item.id})">View</button>
-                        <button class="btn-remove" onclick="removeFromWish(${idx})"><i class="fas fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function removeFromWish(idx) {
-            let wish = JSON.parse(localStorage.getItem('softCakeWish')) || [];
-            wish.splice(idx, 1);
-            localStorage.setItem('softCakeWish', JSON.stringify(wish));
-            renderWishlist();
-        }
-
-        // --- CUSTOM CAKE LOGIC ---
-        function sendCustomQuote() {
-            const name = document.getElementById('cust_name').value;
-            const mobile = document.getElementById('cust_mobile').value;
-            const date = document.getElementById('cust_date').value;
-            const flavor = document.getElementById('cust_flavor').value;
-            const weight = document.getElementById('cust_weight').value;
-            const wording = document.getElementById('cust_wording').value;
-            
-            if(!name || !mobile || !date || !flavor || !weight) { showToast('Please fill all required fields', 'error'); return; }
-
-            const extras = [];
-            document.querySelectorAll('.addon-checkbox input:checked').forEach(c => extras.push(c.value));
-
-            let msg = `*🎂 CUSTOM CAKE INQUIRY*%0A`;
-            msg += `Name: ${name}%0APhone: ${mobile}%0ADate: ${date}%0AFlavor: ${flavor}%0AWeight: ${weight}kg%0A`;
-            if(wording) msg += `Wording: ${wording}%0A`;
-            if(extras.length > 0) msg += `Extras: ${extras.join(', ')}%0A`;
-            msg += `----------------%0A`;
-            msg += `_Attaching reference image next (optional)..._`;
-
-            window.open(`https://wa.me/94704287604?text=${msg}`, '_blank');
-        }
-    </script>
+  </div>
+</section>
+<section id="gallery" class="wrap section gallery-section" aria-labelledby="gallery-title" data-reveal>
+  <div class="section-heading"><div><p class="eyebrow">CAKES &amp; SWEETS</p><h2 id="gallery-title">Cake gallery</h2></div><p class="muted">Illustrative photography</p></div>
+  <div class="gallery">
+    <a href="/assets/luxe-hero.webp" data-gallery data-reactive><img src="/assets/luxe-chocolate-card.webp" width="660" height="440" loading="lazy" alt="Chocolate layer cake"><span>Chocolate cake</span></a>
+    <a href="/assets/luxe-cupcake.webp" data-gallery data-reactive><img src="/assets/luxe-cupcake.webp" width="660" height="440" loading="lazy" alt="Chocolate cupcakes"><span>Chocolate cupcakes</span></a>
+    <a href="/assets/luxe-celebration.webp" data-gallery data-reactive><img src="/assets/luxe-celebration.webp" width="660" height="440" loading="lazy" alt="Celebration cake inspiration"><span>Celebration cake</span></a>
+  </div>
+</section>
+<section class="ordering-guide" aria-labelledby="guide-title">
+  <div class="wrap">
+    <h2 id="guide-title">How to order</h2>
+    <ol>
+      <li><h3>Choose your bake</h3><p>Browse the menu or request a quote for a custom design.</p></li>
+      <li><h3>Make it yours</h3><p>Add a message, choose a date and select pickup or delivery.</p></li>
+      <li><h3>Send on WhatsApp</h3><p>Review your details and press Send. We’ll confirm availability, price and payment with you.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="wrap section faq-section" aria-labelledby="faq-title" data-reveal>
+  <h2 id="faq-title">Ordering questions</h2>
+  <div class="faq-list">
+    <details><summary>How do I confirm an order?</summary><p>Submit your request, open the WhatsApp draft and send it to the bakery. The bakery will confirm availability and the final price.</p></details>
+    <details><summary>Can I choose pickup or delivery?</summary><p>Both are available as request options in the shopping bag. For delivery, enter your address so the bakery can confirm arrangements.</p></details>
+    <details><summary>Can I share an inspiration photo?</summary><p>Yes. After you create a custom-cake inquiry, open its WhatsApp draft and attach your reference photo there.</p></details>
+    <details><summary>Do I need an account?</summary><p>You can request an order as a guest. You can also save your name and phone number on this device.</p><a class="text-link" href="/login.html">Manage saved checkout details <span aria-hidden="true">↗</span></a></details>
+  </div>
+</section>
+<section class="wrap section bakery-map" id="map" aria-labelledby="map-title">
+  <div class="section-heading">
+    <h2 id="map-title">Find Soft Cake</h2>
+    <a class="text-link" href="https://maps.app.goo.gl/gDZP7xyQ6bYFudi88" target="_blank" rel="noopener noreferrer">Open in Google Maps <span aria-hidden="true">↗</span></a>
+  </div>
+  <iframe loading="lazy" title="Google Maps showing Soft Cake in Piliyandala" width="1024" height="400" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
+    src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1s6.811435%2C79.9406814!6i17"></iframe>
+</section>
+  </main>
+  <p id="toast" class="toast" role="status" hidden></p>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="footer-brand" href="/">Soft Cake</a><p>By Gangani · Piliyandala, Sri Lanka</p></div>
+    <nav aria-label="Bakery links"><a href="/shop.html">Bakery menu</a><a href="/custom-cake.html">Custom cakes</a><a href="/index.html#contact">Contact</a></nav>
+    <nav aria-label="Information"><a href="/login.html">Checkout details</a><a href="/privacy.html">Privacy</a><a href="/admin.html">Bakery admin</a></nav>
+  </div>
+</footer>
 </body>
 </html>

@@ -1,0 +1,61 @@
+.admin-body { background: var(--paper); }
+.admin-header { background: var(--white); border-bottom: 1px solid var(--line); }
+.admin-header .wrap { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.admin-account { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 0 14px; font-size: .86rem; }
+.admin-account span { font-weight: 700; }
+#admin-login { max-width: 525px; }
+#admin-login h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 8px; }
+.admin-shell { display: grid; grid-template-columns: 175px minmax(0,1fr); gap: clamp(18px, 3.3vw, 50px); padding-block: 32px; }
+.admin-nav { display: grid; align-content: start; gap: 6px; }
+.admin-nav a { display: flex; align-items: center; padding: 8px 14px; min-height: 44px; font-size: .94rem; font-weight: 700; text-decoration: none; border-radius: 5px; }
+.admin-nav a:hover { background: var(--cream); }
+.admin-nav [aria-current="page"] { color: var(--on-action); background: var(--action); }
+.admin-nav [aria-current="page"]:hover { background: var(--action-hover); }
+.admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 13px; flex-wrap: wrap; margin-bottom: 19px; }
+.admin-heading h1 { font-size: clamp(2.1rem, 4vw, 4rem); margin-block: 5px 6px; }
+.admin-filter { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 14px; background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+.admin-filter label { flex: 1 1 130px; }
+.admin-filter .button { flex: 0 0 auto; }
+.admin-results { margin-top: 18px; }
+.metric-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-bottom: 15px; }
+.metric-grid .panel { padding: clamp(12px, 1.8vw, 20px); }
+.metric-grid strong { display: block; font: 570 clamp(1.7rem,3.2vw,3rem)/1.1 var(--display); }
+.metric-grid span { color: var(--muted); font-size: .84rem; }
+.chart h2, .admin-body .section-empty h2 { font-size: 1.6rem; }
+.chart { margin-block: 12px; }
+.chart p { margin-block: 5px 9px; }
+.chart ul { display: grid; gap: 7px; padding: 0; margin-top: 14px; list-style: none; }
+.chart li { display: grid; grid-template-columns: 135px minmax(0,1fr) 52px; align-items: center; gap: 10px; font-size: .84rem; }
+.chart meter { width: 100%; height: 1.18rem; accent-color: var(--accent-dark); }
+.chart meter::-webkit-meter-optimum-value { background: var(--accent); }
+.chart meter::-moz-meter-bar { background: var(--accent); }
+.data-list { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--white); overflow: clip; }
+.data-row { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto; align-items: center; gap: 8px 16px; padding: 12px; overflow-wrap: anywhere; }
+.data-row + .data-row { border-top: 1px solid var(--line); }
+.data-row strong, .data-row small { display: block; }
+.data-row small { color: var(--muted); font-size: .82rem; }
+.data-row .quiet { justify-self: end; }
+.pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+#request-dialog, #product-dialog { width: min(650px, calc(100% - 32px)); }
+#request-detail { overflow-wrap: anywhere; }
+#request-detail p { margin-block: 4px; }
+#request-detail dl { margin-block: 10px; }
+#request-detail dt { font-weight: 700; }
+#request-detail dd { margin-bottom: 8px; white-space: pre-wrap; }
+#request-detail address { font-style: normal; }
+#request-update { margin-block: 14px 5px; padding-top: 14px; border-top: 1px solid var(--line); }
+.admin-health-ok { color: var(--green); }
+@media (max-width: 720px) {
+  .admin-shell { grid-template-columns: 1fr; padding-top: 15px; }
+  .admin-nav { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+  .admin-nav a { justify-content: center; padding-inline: 3px; font-size: .84rem; }
+  .admin-shell { gap: 19px; }
+  .data-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 450px) {
+  .admin-header .brand { justify-self: auto; }
+  .admin-account { gap: 0 7px; }
+  .admin-account #operator { flex: 1 0 100%; text-align: right; }
+  .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .chart li { grid-template-columns: 87px minmax(0,1fr) 32px; }
+}

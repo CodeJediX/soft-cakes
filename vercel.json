@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "regions": ["bom1"],
+  "functions": {
+    "api/bakery.mjs": {
+      "includeFiles": "{public/**,*.html,server/catalog.json,server/supabase-root.crt}"
+    }
+  },
+  "rewrites": [
+    { "source": "/:path*", "destination": "/api/bakery" }
+  ]
+}

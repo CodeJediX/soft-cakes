@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="Request a custom cake for your celebration with Soft Cake by Gangani.">
+  <title>Custom Cakes | Soft Cake</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/soft-cake-favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/preloader.js" defer></script>
+  <script type="module" src="/store.js"></script>
+</head>
+<body data-page="custom-cake">
+  <a class="skip-link" href="#main">Skip to content</a>
+<div class="announcement"><span class="announcement-message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg> Piliyandala bakery · Pickup and delivery requests</span>
+</div>
+<header class="site-header">
+  <div class="wrap site-nav">
+    <a class="brand" href="/"><img src="/assets/soft-cake-logo.webp" alt="" width="52" height="52"><span>Soft Cake <small>BY GANGANI</small></span></a>
+    <button type="button" class="icon-button mobile-menu" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav id="main-nav" aria-label="Main navigation"><a href="/shop.html">Menu</a><a href="/custom-cake.html" aria-current="page">Custom Cakes</a><a href="/index.html#about">About</a><a href="/index.html#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button type="button" class="icon-button nav-search" data-search-launch aria-label="Search the bakery menu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="5.75"/><path d="m15 15 4.75 4.75"/></svg></button>
+      <a class="icon-button profile-link" href="/login.html" aria-label="Checkout details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.1"/><path d="M5 20v-1.1c0-3.2 3-5.2 7-5.2s7 2 7 5.2V20"/></svg></a>
+      <a class="icon-button" href="/wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.4-8.8 9.4-8.8 9.4S3.2 13 3.2 8.6a4.5 4.5 0 0 1 8.8-1.1 4.5 4.5 0 0 1 8.8 1.1Z"/></svg></a>
+      <a class="icon-button bag-link" href="/cart.html"><span class="screen-reader">Shopping bag</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.5 12h-17L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bag-count">0</span></a>
+    </div>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+<header class="page-heading"><div class="wrap"><p class="eyebrow">BAKED FOR YOUR OCCASION</p><h1>Design a custom cake.</h1><p>Tell us what you have in mind. We’ll confirm the design, availability and price with you.</p></div></header>
+<section class="wrap section checkout-grid custom-grid" aria-label="Custom cake inquiry">
+  <form id="custom-form" method="post" class="panel checkout-panel">
+    <h2>Your cake brief</h2>
+    <div class="form-columns">
+  <label>Your name<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+  <label>Phone number<input name="phone" type="tel" required minlength="8" maxlength="22" autocomplete="tel" placeholder="077 123 4567"></label>
+</div>
+<div class="form-columns">
+      <label>Date needed<input name="date" type="date" required></label>
+      <label>Preferred time (optional)<input name="time" type="time"></label>
+    </div>
+    <div class="form-columns">
+      <label>Occasion<input name="occasion" maxlength="80" placeholder="Birthday, wedding…"></label>
+      <label>Budget (LKR)<input name="budget" maxlength="60" placeholder="Optional range"></label>
+      <label>Design theme<input name="theme" maxlength="100"></label>
+      <label>Preferred colours<input name="colors" maxlength="100"></label>
+    </div>
+    <label>Fulfilment<select name="fulfillment"><option value="takeaway">Pickup</option><option value="delivery">Delivery</option></select></label>
+    <label id="address-field" hidden>Delivery address<textarea name="address" minlength="5" maxlength="300" rows="2"></textarea></label>
+    <div class="form-columns"><label>Flavour<select name="flavor" required><option value="">Choose a flavour</option><option>Butter Cake</option><option>Chocolate Cake</option><option>Red Velvet</option><option>Coffee Cake</option><option>Fruit Cake</option><option>Ribbon Cake</option></select></label>
+    <label>Weight (kg)<input type="number" name="weight" min="1" max="50" step="0.5" value="1" required></label></div>
+    <label>Cake inscription <span class="optional">(optional)</span><input name="wording" maxlength="120" placeholder="Happy birthday, Amaya!"></label>
+    <fieldset><legend>Add-ons</legend><div class="option-row addons">
+      <label><input type="checkbox" name="addons" value="Cupcakes / Cookies"> Cupcakes / Cookies</label><label><input type="checkbox" name="addons" value="Candles"> Candles</label><label><input type="checkbox" name="addons" value="Cake Topper"> Cake topper</label><label><input type="checkbox" name="addons" value="Message Card"> Message card</label>
+    </div></fieldset>
+    <label>Design notes <span class="optional">(optional)</span><textarea name="notes" maxlength="800" rows="4" placeholder="Add any special instructions here."></textarea></label>
+    <p class="muted">This quotation request is subject to bakery confirmation. We save your request for review. Opening WhatsApp shares the draft with WhatsApp. Press Send there to contact the bakery.</p>
+      <label class="check-row"><input type="checkbox" name="consent" required><span>I agree that Soft Cake can use these details to respond to my request.</span></label>
+      <a class="text-link consent-link" href="/privacy.html">Privacy information <span aria-hidden="true">↗</span></a>
+    <p class="form-error" role="alert" hidden></p>
+    <button class="button primary">Create cake inquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+  </form>
+  <aside class="custom-aside">
+    <section class="cake-preview" id="cake-preview" aria-labelledby="cake-preview-title" hidden data-reactive>
+      <div class="cake-preview-head"><h2 id="cake-preview-title">Your cake preview</h2><p class="muted">An illustration of your brief.</p></div>
+      <div class="cake-stage" data-flavour="default" aria-hidden="true">
+        <span class="cake-candle"></span><span class="cake-topper"></span>
+        <span class="cake-model"><span id="cake-model-inscription"></span></span><span class="cake-plate"></span>
+      </div>
+      <dl class="cake-summary"></dl>
+    </section>
+    <div class="reference-photo"><img src="/assets/luxe-celebration.webp" width="660" height="440" alt="Illustrative decorated celebration cake"><div><h2>Have a reference photo?</h2><p>Once your inquiry is saved, attach it in WhatsApp.</p></div></div>
+  </aside>
+  <div id="request-receipt" class="panel receipt" tabindex="-1" hidden></div>
+</section>
+  </main>
+  <p id="toast" class="toast" role="status" hidden></p>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="footer-brand" href="/">Soft Cake</a><p>By Gangani · Piliyandala, Sri Lanka</p></div>
+    <nav aria-label="Bakery links"><a href="/shop.html">Bakery menu</a><a href="/custom-cake.html">Custom cakes</a><a href="/index.html#contact">Contact</a></nav>
+    <nav aria-label="Information"><a href="/login.html">Checkout details</a><a href="/privacy.html">Privacy</a><a href="/admin.html">Bakery admin</a></nav>
+  </div>
+</footer>
+</body>
+</html>
