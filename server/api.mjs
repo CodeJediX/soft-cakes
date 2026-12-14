@@ -271,9 +271,10 @@ export function createAPI(db, config) {
       if (!password || password.length > 128) throw new HttpError(401, 'Username or password is incorrect.');
       accountLimit(username);
       if (pendingPasswords >= 4) throw new HttpError(429, 'Please wait and try signing in again.');
-      const operator = await db.get('SELECT * FROM operators WHERE username=?', username);
+      let operator;
       pendingPasswords += 1;
       try {
+        operator = await db.get('SELECT * FROM operators WHERE username=?', username);
         if (!await validPassword(password, operator?.password_hash)) {
           throw new HttpError(401, 'Username or password is incorrect.');
         }

@@ -58,6 +58,7 @@ To validate a backup, copy it to an isolated path, use it to start a local insta
 - Rehearse a backup restore regularly. Agree on a policy for handling, retaining and removing customer request data from the app and backups. Set a process for customer privacy requests.
 - Review operator access regularly. Review pending requests and keep hosting logs private. Application error logs exclude request bodies and customer contact details.
 - Fraunces and DM Sans are self-hosted under their accompanying [Fraunces](OFL-fraunces.txt) and [DM Sans](OFL-dmsans.txt) licenses. Retained stock photos come from the original site's Unsplash URLs. [Unsplash license](https://unsplash.com/license)
+
 ## Vercel and Supabase
 
 The Vercel function uses `SOFT_CAKE_DATABASE_URL` with a dedicated PostgreSQL role and `PUBLIC_ORIGIN` with the public HTTPS storefront address. Apply `server/hosted-schema.sql` to create the private bakery schema. Give the application role access to that schema and set its database search path to `soft_cake, pg_catalog`. Use the Supabase transaction pooler with the included Supabase root certificate.

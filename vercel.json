@@ -9,6 +9,7 @@
     }
   },
   "rewrites": [
+    { "source": "/", "destination": "/api/bakery" },
     { "source": "/:path*", "destination": "/api/bakery" }
   ]
 }
